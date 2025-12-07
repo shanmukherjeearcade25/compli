@@ -15,21 +15,22 @@ function Hero({ isAuthenticated, onLogin, scrollPercentage = 0, progressBarColor
   const [isSignUp, setIsSignUp] = useState(true)
   const [countingNumber, setCountingNumber] = useState(0)
 
-  // Calculate loader percentage based on scroll position (17-35% range)
-  const loaderPercentage = scrollPercentage >= 17 && scrollPercentage <= 35 
-    ? Math.min(Math.round(((scrollPercentage - 17) / (35 - 17)) * 99), 99)
+  // Calculate loader percentage based on scroll position (15-25% range)
+  const loaderPercentage = scrollPercentage >= 15 && scrollPercentage <= 25 
+    ? Math.min(Math.round(((scrollPercentage - 15) / (25 - 15)) * 99), 99)
+    : scrollPercentage > 25 && scrollPercentage <= 27 ? 99
     : 0
     
   // Determine loader position (left or right)
-  const loaderPosition = scrollPercentage >= 33 ? 'left' : 'right'
+  const loaderPosition = scrollPercentage >= 20 ? 'left' : 'right'
   
-  // Show counting animation after loader disappears (35-50% range)
-  const showCounting = scrollPercentage > 35 && scrollPercentage <= 50
+  // Show counting animation after loader disappears (27-50% range)
+  const showCounting = scrollPercentage > 27 && scrollPercentage <= 50
   
   // Animate counting from 0 to 5
   useEffect(() => {
     if (showCounting) {
-      const targetNumber = Math.min(Math.round(((scrollPercentage - 35) / 15) * 5), 5)
+      const targetNumber = Math.min(Math.round(((scrollPercentage - 27) / 23) * 5), 5)
       setCountingNumber(targetNumber)
     } else {
       setCountingNumber(0)
@@ -118,22 +119,63 @@ function Hero({ isAuthenticated, onLogin, scrollPercentage = 0, progressBarColor
           </div>
         </div>
         
-        {scrollPercentage >= 17 && scrollPercentage <= 35 && (
+        {scrollPercentage >= 15 && scrollPercentage <= 27 && (
+          <>
+            {/* Right side loader (15-19%) */}
+            {scrollPercentage <= 19 && (
+              <div 
+                className="circular-loader" 
+                style={{ 
+                  opacity: scrollPercentage <= 19 ? (scrollPercentage <= 18 ? (scrollPercentage - 15) / 3 : 1 - ((scrollPercentage - 18) / 1)) : 0,
+                  right: '8rem',
+                  left: 'auto',
+                  transform: `translateY(-50%) scale(1)`,
+                  transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)'
+                }}
+              >
+                <svg className="loader-svg" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="40" className="loader-circle"></circle>
+                  <circle cx="50" cy="50" r="40" className="loader-progress" style={{
+                    strokeDashoffset: 251.2 - (251.2 * loaderPercentage / 100)
+                  }}></circle>
+                </svg>
+                <div className="loader-percentage">{loaderPercentage}%</div>
+              </div>
+            )}
+            
+            {/* Left side loader (19-27%) */}
+            {scrollPercentage >= 18 && (
+              <div 
+                className="circular-loader" 
+                style={{ 
+                  opacity: scrollPercentage <= 20 ? (scrollPercentage <= 19 ? ((scrollPercentage - 18) / 1) : 1) : scrollPercentage <= 25 ? 1 : (27 - scrollPercentage) / 2,
+                  right: 'auto',
+                  left: '8rem',
+                  transform: `translateY(-50%) scale(${scrollPercentage <= 19 ? 1 : 1 + ((scrollPercentage - 19) / 8) * 0.5})`,
+                  transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)'
+                }}
+              >
+                <svg className="loader-svg" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="40" className="loader-circle"></circle>
+                  <circle cx="50" cy="50" r="40" className="loader-progress" style={{
+                    strokeDashoffset: 251.2 - (251.2 * loaderPercentage / 100)
+                  }}></circle>
+                </svg>
+                <div className="loader-percentage">{loaderPercentage}%</div>
+              </div>
+            )}
+          </>
+        )}
+        
+        {scrollPercentage >= 18 && scrollPercentage <= 30 && (
           <div 
-            className="circular-loader" 
+            className="pinestripe-text"
             style={{ 
-              opacity: scrollPercentage <= 26 ? (scrollPercentage - 17) / 9 : (35 - scrollPercentage) / 9,
-              right: loaderPosition === 'right' ? '8rem' : 'auto',
-              left: loaderPosition === 'left' ? '8rem' : 'auto'
+              opacity: scrollPercentage <= 20 ? (scrollPercentage - 18) / 2 : scrollPercentage <= 28 ? 1 : (30 - scrollPercentage) / 2,
+              transform: `translateY(${scrollPercentage <= 20 ? 20 - (scrollPercentage - 18) * 10 : scrollPercentage <= 28 ? 0 : (scrollPercentage - 28) * 10}px)`
             }}
           >
-            <svg className="loader-svg" viewBox="0 0 100 100">
-              <circle cx="50" cy="50" r="40" className="loader-circle"></circle>
-              <circle cx="50" cy="50" r="40" className="loader-progress" style={{
-                strokeDashoffset: 251.2 - (251.2 * loaderPercentage / 100)
-              }}></circle>
-            </svg>
-            <div className="loader-percentage">{loaderPercentage}%</div>
+            our models have better performance out there
           </div>
         )}
         
@@ -143,8 +185,8 @@ function Hero({ isAuthenticated, onLogin, scrollPercentage = 0, progressBarColor
           </div>
         )}
         
-        {scrollPercentage > 40 && (
-          <div className="scroll-text" style={{ opacity: Math.min((scrollPercentage - 40) / 30, 1) }}>
+        {scrollPercentage > 40 && scrollPercentage <= 60 && (
+          <div className="scroll-text" style={{ opacity: Math.min((scrollPercentage - 40) / 20, 1) }}>
             <p>Get your compliance audited now within just a reach of a click away,</p>
             <p>it's that simple, try it</p>
           </div>

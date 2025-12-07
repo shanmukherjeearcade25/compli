@@ -11,9 +11,82 @@ function App() {
   const [progressBarColor, setProgressBarColor] = useState('white')
   const [showCircularLoader, setShowCircularLoader] = useState(true)
 
+  // Helper function to split text into individual letters for animation
+  const splitText = (text) => {
+    return text.split('').map((letter, index) => (
+      <span key={index}>{letter}</span>
+    ))
+  }
+
   useEffect(() => {
+    let isScrolling = false
+    let targetScrollY = 0
+    let currentScrollY = window.scrollY
+    let animationId = null
+
+    const smoothScrollTo = () => {
+      if (!isScrolling) return
+      
+      const diff = targetScrollY - currentScrollY
+      const step = diff * 0.25 // Even faster scroll factor
+      
+      currentScrollY += step
+      window.scrollTo(0, currentScrollY)
+      
+      if (Math.abs(diff) > 0.5) {
+        animationId = requestAnimationFrame(smoothScrollTo)
+      } else {
+        window.scrollTo(0, targetScrollY)
+        isScrolling = false
+      }
+    }
+
+    const handleWheel = (e) => {
+      e.preventDefault()
+      
+      const delta = e.deltaY
+      const scrollAmount = delta * 0.55 // Even faster scroll amount (45% reduction)
+      
+      targetScrollY = Math.max(0, Math.min(
+        document.documentElement.scrollHeight - window.innerHeight,
+        currentScrollY + scrollAmount
+      ))
+      
+      if (!isScrolling) {
+        isScrolling = true
+        smoothScrollTo()
+      }
+    }
+
     const handleScroll = () => {
       const scrollY = window.scrollY
+      currentScrollY = scrollY
+      targetScrollY = scrollY
+      
+      // Animate compliance dashboard based on scroll
+      const dashboard = document.querySelector('.compliance-dashboard')
+      if (dashboard) {
+        const sectionTop = document.querySelector('.blur-section').offsetTop
+        const sectionHeight = document.querySelector('.blur-section').offsetHeight
+        const scrollProgress = Math.max(0, Math.min(1, (scrollY - sectionTop + window.innerHeight) / (sectionHeight + window.innerHeight)))
+        
+        if (scrollProgress > 0.1) {
+          dashboard.style.opacity = Math.min(1, (scrollProgress - 0.1) * 2)
+          dashboard.style.transform = `translateY(${50 * (1 - scrollProgress)}px)`
+          
+          // Animate letters filling in
+          const letters = dashboard.querySelectorAll('span')
+          letters.forEach((letter, index) => {
+            const delay = index * 50
+            const animationStart = 0.2 + (index * 0.01)
+            if (scrollProgress > animationStart) {
+              letter.style.animationDelay = `${delay}ms`
+              letter.style.opacity = '1'
+              letter.style.transform = 'translateY(0)'
+            }
+          })
+        }
+      }
       const heroContainer = document.querySelector('.hero-container')
       const heroHeight = heroContainer ? heroContainer.offsetHeight : 0
       
@@ -72,8 +145,16 @@ function App() {
       }
     }
 
-    window.addEventListener('scroll', smoothScroll, { passive: true })
-    return () => window.removeEventListener('scroll', smoothScroll)
+    window.addEventListener('wheel', handleWheel, { passive: false })
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    
+    return () => {
+      window.removeEventListener('wheel', handleWheel)
+      window.removeEventListener('scroll', handleScroll)
+      if (animationId) {
+        cancelAnimationFrame(animationId)
+      }
+    }
   }, [])
 
   const handleLogin = (email, image = null) => {
@@ -111,6 +192,28 @@ function App() {
       <div className="plant-section">
         <div className="plant-content">
           {/* Our Services content will go here */}
+        </div>
+        <div className="why-overlay">
+          <div className="why-content-overlay">
+            <h2 className="why-heading">why we did what we did</h2>
+            <p className="why-text">
+              CompliSource was created to bring clarity and cohesion to the highly fragmented world of multi-state regulatory compliance. Instead of forcing lenders and financial institutions to sift through scattered statutes and dense legal text, it delivers a single, authoritative hub of attorney-crafted, plain-language guidance across all U.S. jurisdictions. The platform combines comprehensive coverage, expert-curated summaries, multi-state comparison tools, and real-time updates to help organizations stay ahead of regulatory change with confidence. By standardizing compliance intelligence and making it accessible across entire teams, CompliSource transforms complex legal requirements into practical, actionable insights—empowering institutions to operate consistently, scale smoothly, and reduce compliance risk with elegance and efficiency.
+            </p>
+          </div>
+        </div>
+        <div className="symbol-container">
+          <img src="/images/symbol.svg" alt="CompliSource Symbol" className="symbol-image" />
+        </div>
+      </div>
+      <div className="blur-section">
+        <div className="compliance-dashboard">
+          <img src="/images/orange-waterc.svg" alt="Compliance Dashboard" className="dashboard-image" />
+          <div className="dashboard-text">
+            <h3 className="dashboard-title">{splitText("The Compliance Dashboard")}</h3>
+            <p className="dashboard-description">
+              {splitText("The central hub for your compliance runs: view scores, flagged transactions, and validation summaries with drill-down detail.")}
+            </p>
+          </div>
         </div>
       </div>
     </div>
